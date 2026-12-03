@@ -1,5 +1,6 @@
 import express from "express";
 import cors from "cors";
+import { config } from "./config";
 import { errorHandler } from "./middleware/error";
 import authRoutes from "./routes/auth";
 import memberRoutes from "./routes/members";
@@ -10,7 +11,7 @@ import workspaceRoutes from "./routes/workspace";
 const app = express();
 
 app.use(cors({
-  origin: ["http://localhost:5173", "http://localhost:3000", "https://taskify-djmp.vercel.app", "https://taskify-5btr.onrender.com"],
+  origin: config.clientOrigins,
   credentials: true,
 }));
 app.use(express.json());

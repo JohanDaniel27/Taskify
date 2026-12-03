@@ -17,7 +17,7 @@ taskify/
 ## Prerequisites
 
 - **Node.js** v18+
-- **MongoDB** running locally on port `27017` (or update `MONGODB_URI` in `server/.env`)
+- **MongoDB** running locally on port `27017` or a MongoDB Atlas cluster (set `DATABASE_URL` in `server/.env`)
 
 ---
 
@@ -28,7 +28,7 @@ taskify/
 ```bash
 cd server
 npm install
-# Edit .env if needed (MongoDB URI, JWT secret, port)
+cp .env.example .env   # then fill in DATABASE_URL and JWT_SECRET
 npm run dev
 ```
 
@@ -69,15 +69,52 @@ The Vite dev server proxies all `/api` requests to the backend automatically.
 
 ---
 
-## Environment Variables (`server/.env`)
+## Environment Variables
 
-| Variable | Default | Description |
+### Server (`server/.env`, see `server/.env.example`)
+
+| Variable | Default (dev only) | Description |
 |---|---|---|
-| `PORT` | `5000` | Server port |
-| `MONGODB_URI` | `mongodb://localhost:27017/taskify` | MongoDB connection string |
-| `JWT_SECRET` | `taskify_super_secret_jwt_key_2024` | JWT signing secret |
+| `PORT` | `5000` | Server port (Render sets this automatically) |
+| `DATABASE_URL` | `mongodb://localhost:27017/taskify` | MongoDB connection string. **Required in production** |
+| `JWT_SECRET` | dev-only fallback | JWT signing secret. **Required in production** |
 | `JWT_EXPIRES_IN` | `7d` | Token expiry |
-| `NODE_ENV` | `development` | Environment |
+| `CLIENT_ORIGINS` | `http://localhost:5173,http://localhost:3000` | Comma-separated origins allowed by CORS and Socket.IO |
+| `NODE_ENV` | `development` | Set to `production` on Render |
+
+### Client (`client/.env`, see `client/.env.example`)
+
+| Variable | Description |
+|---|---|
+| `VITE_API_URL` | Backend API base URL incl. `/api`. Leave unset locally (Vite proxies `/api`) |
+| `VITE_SOCKET_URL` | Optional. Defaults to the origin of `VITE_API_URL` |
+
+`.env` files are git-ignored. Never commit real credentials.
+
+---
+
+## Deployment
+
+### Backend: Render
+
+The service is described in `render.yaml` (root dir `server`, build `npm ci --include=dev && npm run build`, start `npm start`, health check `/api/health`).
+
+Set these environment variables on the Render service:
+
+- `NODE_ENV=production`
+- `DATABASE_URL` = your Atlas URI, including the database name (e.g. `.../taskify?retryWrites=true&w=majority`)
+- `JWT_SECRET` = a long random string
+- `CLIENT_ORIGINS=https://taskify-djmp.vercel.app`
+
+In MongoDB Atlas, under **Network Access**, allow `0.0.0.0/0`. Render's free tier has no static outbound IPs.
+
+### Frontend: Vercel
+
+- Root directory: `client`, framework preset: Vite
+- Environment variable: `VITE_API_URL=https://taskify-5btr.onrender.com/api`
+- `client/vercel.json` rewrites all routes to `index.html` so deep links like `/login` work on refresh
+
+Note: Render's free tier sleeps after inactivity, so the first request can take ~50s.
 
 ---
 

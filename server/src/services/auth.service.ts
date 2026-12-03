@@ -3,9 +3,10 @@ import * as jwt from 'jsonwebtoken';
 import { UserModel } from '../models/user.model';
 import { WorkspaceModel } from '../models/workspace.model';
 import { JwtPayload } from '../types';
+import { config } from '../config';
 
-const JWT_SECRET = process.env.JWT_SECRET || 'secret';
-const JWT_EXPIRES_IN = process.env.JWT_EXPIRES_IN || '7d';
+const JWT_SECRET = config.jwtSecret;
+const JWT_EXPIRES_IN = config.jwtExpiresIn;
 
 export async function registerUser(
   name: string,

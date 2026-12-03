@@ -29,3 +29,7 @@ client/.vite/
 
 # ts-node cache
 server/.ts-node/
+# Environment files (secrets)
+.env
+.env.*
+!.env.example

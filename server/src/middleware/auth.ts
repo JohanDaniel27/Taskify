@@ -1,8 +1,7 @@
 import { Request, Response, NextFunction } from "express";
 import jwt from "jsonwebtoken";
 import { JwtPayload } from "../types";
-
-const secret = process.env.JWT_SECRET || "secret";
+import { config } from "../config";
 
 export interface AuthRequest extends Request {
   user?: JwtPayload;
@@ -14,7 +13,7 @@ export function requireAuth(req: AuthRequest, res: Response, next: NextFunction)
 
   const token = authHeader.slice(7);
   try {
-    const payload = jwt.verify(token, secret) as JwtPayload;
+    const payload = jwt.verify(token, config.jwtSecret) as JwtPayload;
     req.user = payload;
     next();
   } catch {
