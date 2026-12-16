@@ -14,45 +14,35 @@ taskify/
 
 ---
 
-## Prerequisites
+## Local development
 
-- **Node.js** v18+
-- **MongoDB** running locally on port `27017` (or update `MONGODB_URI` in `server/.env`)
+Use Node.js 22.12+ and npm. Run these commands from the repository root.
 
----
-
-## Setup & Run
-
-### 1. Backend
-
-```bash
-cd server
-npm install
-# Edit .env if needed (MongoDB URI, JWT secret, port)
-npm run dev
+```sh
+npm ci --prefix server
+npm ci --prefix client
+node server/setup-local.cjs
+npm run db --prefix server
 ```
 
-Server runs on **http://localhost:5000**
+The database command downloads MongoDB on first use and listens on 127.0.0.1:27027.
+Data persists in server/.local-db. Keep this terminal running. In two more terminals run
+`npm run dev --prefix server` and `npm run dev --prefix client`.
+Open http://localhost:5173. Vite proxies API and Socket.IO traffic to port 5000.
 
-### 2. Frontend
+## Deployment configuration
 
-```bash
-cd client
-npm install
-npm run dev
-```
-
-App runs on **http://localhost:5173**
-
-The Vite dev server proxies all `/api` requests to the backend automatically.
-
----
+Set DATABASE_URL to a fresh MongoDB database you control. Generate a separate random
+JWT_SECRET for production and set NODE_ENV=production and CLIENT_ORIGINS to the exact
+frontend origin (comma-separated for multiple origins). Set VITE_API_URL at client
+build time to the public backend URL ending in /api. Never put secrets in VITE_ variables.
+The local database command is only for development.
 
 ## First-Time Use
 
 1. Open **http://localhost:5173**
 2. You'll be redirected to the **Login** page
-3. Switch to **Register** tab and create an account (choose `Admin` role to create projects)
+3. Switch to **Register** tab and create an account
 4. Once logged in, create **Projects** from the sidebar
 5. Create **Tasks** using the "+ New Task" button or sidebar button
 
@@ -66,18 +56,6 @@ The Vite dev server proxies all `/api` requests to the backend automatically.
 - **Members** — View all workspace members
 - **My Tasks** — See tasks assigned to you across all projects
 - **Real-time** — Socket.IO events emitted on task create/update/delete (ready for real-time clients)
-
----
-
-## Environment Variables (`server/.env`)
-
-| Variable | Default | Description |
-|---|---|---|
-| `PORT` | `5000` | Server port |
-| `MONGODB_URI` | `mongodb://localhost:27017/taskify` | MongoDB connection string |
-| `JWT_SECRET` | `taskify_super_secret_jwt_key_2024` | JWT signing secret |
-| `JWT_EXPIRES_IN` | `7d` | Token expiry |
-| `NODE_ENV` | `development` | Environment |
 
 ---
 
