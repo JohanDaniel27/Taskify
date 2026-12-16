@@ -1,6 +1,3 @@
-import dns from 'dns';
-dns.setServers(['8.8.8.8', '8.8.4.4']);
-
 import http from "http";
 import { Server as SocketIOServer } from "socket.io";
 import { config } from "./config";
@@ -11,7 +8,7 @@ import { setupSockets } from './sockets/index';
 const server = http.createServer(app);
 
 const io = new SocketIOServer(server, {
-  cors: { origin: "*", methods: ["GET", "POST", "PUT", "DELETE"] }
+  cors: { origin: config.origins, methods: ["GET", "POST", "PUT", "DELETE"] }
 });
 
 setupSockets(io);

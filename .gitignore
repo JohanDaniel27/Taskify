@@ -29,3 +29,7 @@ client/.vite/
 
 # ts-node cache
 server/.ts-node/
+.env
+.env.*
+!.env.example
+.local-db/
