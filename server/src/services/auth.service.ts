@@ -3,6 +3,7 @@ import * as jwt from 'jsonwebtoken';
 import { UserModel } from '../models/user.model';
 import { WorkspaceModel } from '../models/workspace.model';
 import { JwtPayload } from '../types';
+import { config } from '../config';
 
 import { config } from "../config";
 const JWT_SECRET = config.jwtSecret;
