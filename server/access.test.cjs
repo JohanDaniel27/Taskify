@@ -1,0 +1,37 @@
+const { test } = require("node:test");
+const assert = require("node:assert/strict");
+const mongoose = require("mongoose");
+const request = require("supertest");
+const { MongoMemoryServer } = require("mongodb-memory-server-core");
+
+test("only project members can access tasks", async t => {
+  const db = await MongoMemoryServer.create();
+  t.after(async () => { await mongoose.disconnect(); await db.stop(); });
+  process.env.DATABASE_URL = db.getUri();
+  process.env.JWT_SECRET = require("node:crypto").randomBytes(32).toString("hex");
+  const app = require("./dist/app").default;
+  await mongoose.connect(process.env.DATABASE_URL);
+  const api = request(app);
+  async function account(name) {
+    const data = { name, email: name + "@example.com", password: "test-password" };
+    await api.post("/api/auth/register").send(data).expect(201);
+    const { body } = await api.post("/api/auth/login").send(data).expect(200);
+    return "Bearer " + body.token;
+  }
+  const owner = await account("owner");
+  const other = await account("other");
+  const user = await mongoose.model("User").findOne({ name: "owner" });
+  const project = await api.post("/api/projects").set("Authorization", owner)
+    .send({ name: "Private", workspaceId: user.workspaceId }).expect(201);
+  const data = { title: "Private task", projectId: project.body.id };
+  const task = await api.post("/api/tasks").set("Authorization", owner).send(data).expect(201);
+  const url = "/api/tasks/" + task.body.id;
+  const list = await api.get("/api/tasks").set("Authorization", other).expect(200);
+  assert.equal(list.body.length, 0);
+  await api.post("/api/tasks").set("Authorization", other).send(data).expect(403);
+  for (const method of ["get", "put", "delete"]) {
+    await api[method](url).set("Authorization", other).expect(404);
+  }
+  await api.put(url).set("Authorization", owner).send({ status: "Done" }).expect(200);
+  await api.delete(url).set("Authorization", owner).expect(204);
+});

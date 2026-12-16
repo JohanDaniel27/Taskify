@@ -19,6 +19,7 @@ export function setupSockets(io: SocketIOServer) {
   });
 
   io.on('connection', (socket: AuthSocket) => {
+    socket.join('user:' + socket.userId);
     console.log(`Socket: user ${socket.userId} connected`);
     socket.on('disconnect', () => {
       console.log(`Socket: user ${socket.userId} disconnected`);

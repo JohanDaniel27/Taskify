@@ -2,14 +2,8 @@ import { TaskModel, TaskDocument } from '../models/task.model';
 import { Task } from '../types';
 import mongoose from 'mongoose';
 
-export async function getAllTasks(): Promise<Task[]> {
-  const docs = await TaskModel.find().lean().exec();
-  return docs.map(doc => ({ ...doc, id: (doc as any)._id.toString() } as unknown as Task));
-}
-
-export async function getTasksByProject(projectId: string): Promise<Task[]> {
-  if (!mongoose.Types.ObjectId.isValid(projectId)) return [];
-  const docs = await TaskModel.find({ projectId }).lean().exec();
+export async function listTasks(projectIds: string[]): Promise<Task[]> {
+  const docs = await TaskModel.find({ projectId: { $in: projectIds } }).lean().exec();
   return docs.map(doc => ({ ...doc, id: (doc as any)._id.toString() } as unknown as Task));
 }
 
