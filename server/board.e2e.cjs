@@ -90,6 +90,12 @@ async function run() {
     await page.getByLabel('Comment',{exact:true}).fill('Please review');
     await page.getByRole('button',{name:'Post',exact:true}).click();
     await second.getByRole('status').filter({hasText:'Please review'}).waitFor();
+    await second.goto(url+'/notifications');
+    await second.getByRole('button',{name:'Mark read',exact:true}).click();
+    await second.getByText('0 unread').waitFor();
+    await second.reload();
+    await second.getByText('0 unread').waitFor();
+    await second.getByText('Board test \u00b7 Please review').waitFor();
     await second.close();
     await page.reload();
     await card('In Progress').click();
@@ -109,8 +115,8 @@ async function run() {
           writes.length=0;
           const response = page.waitForResponse(r => r.request().method()==='PUT', {timeout:4000});
           await Promise.all([drag(from,to,mode),response.then(r=>assert.ok(r.ok()))]);
-          await card(to).waitFor();
           assert.deepEqual(writes,[to],mode+' '+from+' -> '+to);
+          await card(to).waitFor();
           assert.equal((await api('tasks/'+task.id)).status,to);
           await page.reload();
           await card(to).waitFor();

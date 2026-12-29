@@ -1,3 +1,5 @@
+import invitations from "./routes/invitations";
+import notifications from "./routes/notifications";
 import express from "express";
 import cors from "cors";
 import { config } from "./config";
@@ -24,6 +26,8 @@ app.use("/api/tasks", taskRoutes);
 app.use("/api/projects", projectRoutes);
 app.use("/api/workspaces", workspaceRoutes);
 
+app.use("/api/invitations", invitations);
+app.use("/api/notifications", notifications);
 app.use(errorHandler);
 
 export default app;

@@ -2,6 +2,7 @@ import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
 import { AuthProvider, useAuth } from "./Context/AuthContext";
 import { AppProvider } from "./Context/AppContext";
 import { ThemeProvider } from "./Context/ThemeContext";
+import Notifications from "./Pages/Notifications";
 import Index from "./Pages/Index";
 import MyTasksPage from "./Pages/MyTasksPage";
 import NotFound from "./Pages/NotFound";
@@ -30,6 +31,7 @@ const AppRoutes = () => {
       <Route path="/login" element={isAuthenticated ? <Navigate to="/" replace /> : <Login />} />
       <Route path="/" element={<ProtectedRoute><Index /></ProtectedRoute>} />
       <Route path="/my-tasks" element={<ProtectedRoute><MyTasksPage /></ProtectedRoute>} />
+      <Route path="/notifications" element={<ProtectedRoute><Notifications /></ProtectedRoute>} />
       <Route path="/members" element={<ProtectedRoute><Members /></ProtectedRoute>} />
       <Route path="/projects/:id" element={<ProtectedRoute><Project /></ProtectedRoute>} />
       <Route path="/settings" element={<ProtectedRoute><Settings /></ProtectedRoute>} />

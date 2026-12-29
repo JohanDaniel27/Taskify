@@ -1,5 +1,5 @@
 import { Link, useLocation, useNavigate } from "react-router-dom";
-import { Menu, X, Home, Settings, Users, FolderKanban, Plus, CheckSquare, LogOut } from "lucide-react";
+import { Bell, Menu, X, Home, Settings, Users, FolderKanban, Plus, CheckSquare, LogOut } from "lucide-react";
 import { useAppState } from "../Context/AppContext";
 import { useAuth } from "../Context/AuthContext";
 import { useState } from "react";
@@ -22,6 +22,7 @@ const AppSidebar = () => {
   const navItems = [
     { icon: Home, label: "Home", path: "/" },
     { icon: CheckSquare, label: "My Tasks", path: "/my-tasks" },
+    { icon: Bell, label: "Notifications", path: "/notifications" },
     { icon: Users, label: "Members", path: "/members" },
     { icon: Settings, label: "Settings", path: "/settings" },
   ];

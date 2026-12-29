@@ -18,8 +18,11 @@ async function notify(req: Request, projectId: string, event: string, data: unkn
 async function record(req: AuthRequest, task: Task, kind: 'change' | 'comment', text: string) {
   const actorId = req.user!.userId;
   const user = await UserModel.findById(actorId).select('name').lean();
-  const entry = await Activity.create({taskId:task.id, actorId, actor:user?.name || 'Member', kind, text});
-  await notify(req, String(task.projectId), 'task:activity', {...entry.toObject(), title:task.title});
+  const recipients = await ProjectMemberModel.distinct('_id',{projectId:task.projectId,userId:{$ne:actorId}});
+  const stored = await Activity.create({taskId:task.id, actorId, actor:user?.name || 'Member', kind, text,
+    title:task.title,projectId:task.projectId,recipients});
+  const { recipients: hidden, readBy, ...entry } = stored.toObject();
+  await notify(req, String(task.projectId), 'task:activity', entry);
   return entry;
 }
 
