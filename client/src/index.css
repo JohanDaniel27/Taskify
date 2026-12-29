@@ -20,3 +20,16 @@ html {
 [data-no-transition] * {
   transition: none !important;
 }
+
+@layer base {
+  body { font-family: Inter, "Segoe UI", system-ui, sans-serif; }
+  button:not(:disabled), select { cursor: pointer; }
+  :focus-visible { outline: 2px solid #818cf8; outline-offset: 3px; }
+  @media (width < 48rem) { main { padding: 4rem 1rem 1rem !important; min-width: 0; } }
+}
+
+@layer components {
+  .tool { @apply h-10 rounded-xl border border-slate-200 bg-white px-3 dark:bg-gray-800 dark:border-gray-700 focus-within:ring-2 focus-within:ring-indigo-400; }
+  .view { @apply flex items-center gap-1.5 rounded-lg px-3 py-1.5 font-medium; }
+  .view[aria-pressed="true"] { @apply bg-white shadow-sm text-indigo-700 dark:bg-gray-700 dark:text-indigo-200; }
+}

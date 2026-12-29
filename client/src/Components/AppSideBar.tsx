@@ -1,5 +1,5 @@
 import { Link, useLocation, useNavigate } from "react-router-dom";
-import { Home, Settings, Users, FolderKanban, Plus, CheckSquare, LogOut } from "lucide-react";
+import { Menu, X, Home, Settings, Users, FolderKanban, Plus, CheckSquare, LogOut } from "lucide-react";
 import { useAppState } from "../Context/AppContext";
 import { useAuth } from "../Context/AuthContext";
 import { useState } from "react";
@@ -10,6 +10,7 @@ const cls = (...classes: (string | boolean | undefined)[]) =>
   classes.filter(Boolean).join(" ");
 
 const AppSidebar = () => {
+  const [open, setOpen] = useState(false);
   const location = useLocation();
   const navigate = useNavigate();
   const { projects, members, addProject, addTask } = useAppState();
@@ -49,13 +50,17 @@ const AppSidebar = () => {
   };
 
   return (
-    <aside className="flex h-screen w-[280px] flex-col border-r border-gray-200 dark:border-gray-800 bg-white dark:bg-gray-900 sticky top-0 transition-colors">
+    <>
+    <button aria-label="Open navigation" aria-expanded={open} className="md:hidden fixed top-3 left-3 z-30 bg-indigo-600 text-white p-2 rounded-lg" onClick={() => setOpen(true)}><Menu size={18}/></button>
+    {open && <button aria-label="Close navigation" onClick={() => setOpen(false)} className="md:hidden fixed inset-0 bg-slate-950/40 z-40" />}
+    <aside className={cls(open ? "flex" : "hidden", "md:flex fixed md:sticky z-50 h-dvh w-[248px] shrink-0 flex-col border-r border-gray-200 dark:border-gray-800 bg-white dark:bg-gray-900 top-0 transition-colors")}>
+      <button className="md:hidden self-end p-2 text-gray-500" aria-label="Close menu" onClick={() => setOpen(false)}><X size={18}/></button>
       {/* Workspace Header */}
       <div className="flex h-14 items-center gap-3 px-4 border-b border-gray-100 dark:border-gray-800 transition-colors">
         <div className="flex h-8 w-8 items-center justify-center rounded-md bg-blue-600 text-white text-sm font-semibold">
-          T
+          <CheckSquare size={19}/>
         </div>
-        <span className="text-sm font-semibold text-gray-900 dark:text-gray-100">Taskify</span>
+        <span className="text-lg tracking-tight font-bold text-gray-900 dark:text-gray-100">Taskify</span>
         <div className="ml-auto">
           <ThemeToggle />
         </div>
@@ -83,11 +88,11 @@ const AppSidebar = () => {
       {/* New Task Button */}
       <div className="px-3 py-2">
         <button
-          onClick={() => setCreateTaskOpen(true)}
+          onClick={() => projects.length ? setCreateTaskOpen(true) : setCreateProjectOpen(true)}
           className="w-full flex items-center justify-center gap-2 rounded-lg bg-blue-600 px-3 py-2 text-sm font-medium text-white hover:bg-blue-700 transition-colors"
         >
           <Plus className="h-4 w-4" />
-          New Task
+          {projects.length ? "New task" : "New project"}
         </button>
       </div>
 
@@ -97,7 +102,7 @@ const AppSidebar = () => {
       <div className="flex flex-col flex-1 overflow-hidden">
         <div className="flex items-center justify-between px-4 py-2">
           <span className="text-xs font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">Projects</span>
-          <button onClick={() => setCreateProjectOpen(!createProjectOpen)}
+          <button aria-label="Create project" onClick={() => setCreateProjectOpen(!createProjectOpen)}
             className="rounded p-1 hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors">
             <Plus className="h-4 w-4 text-gray-500 dark:text-gray-400" />
           </button>
@@ -162,6 +167,7 @@ const AppSidebar = () => {
         members={members.map((m) => m.name)}
       />
     </aside>
+    </>
   );
 };
 

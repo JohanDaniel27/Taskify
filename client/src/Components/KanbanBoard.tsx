@@ -112,7 +112,7 @@ const KanbanBoard = ({ tasks, onMoveTask, onTaskClick }: KanbanBoardProps) => {
       onDragEnd={handleDragEnd}
     >
       <LayoutGroup>
-        <div className="grid grid-cols-1 gap-4 md:grid-cols-5 mt-6">
+        <div className="grid grid-cols-[repeat(5,minmax(205px,1fr))] gap-3 overflow-x-auto pb-4 mt-5">
           {STATUSES.map((status) => {
             const columnTasks = optimisticTasks.filter((t) => t.status === status);
             return (
