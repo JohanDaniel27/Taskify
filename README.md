@@ -48,6 +48,28 @@ The local database command is only for development.
 
 ---
 
+## Demo Data
+
+Set DATABASE_URL in server/.env to `mongodb://127.0.0.1:27027/taskify_demo` and restart the API for demo mode. Restore taskify_local to return to personal data. Seed the demo database with a demo workspace (5 users, 3 projects, 20 tasks):
+
+```bash
+cd server
+npm run seed            # skips if demo data already exists
+npm run seed -- --reset # wipe and re-create demo data only
+```
+
+| Name | Email | Role |
+|---|---|---|
+| Alex Morgan | admin@example.com | admin (all projects) |
+| Priya Sharma | priya@example.com | member |
+| Rahul Verma | rahul@example.com | member |
+| Sara Lee | sara@example.com | member |
+| David Kim | david@example.com | member |
+
+All demo accounts use the password `Demo@1234` (override with the `SEED_PASSWORD` env var when seeding).
+
+---
+
 ## Features
 
 - **Authentication** — JWT-based login/register with protected routes

@@ -3,7 +3,7 @@ import jwt from "jsonwebtoken";
 import { JwtPayload } from "../types";
 
 import { config } from "../config";
-const secret = config.jwtSecret;
+
 
 export interface AuthRequest extends Request {
   user?: JwtPayload;
@@ -15,7 +15,7 @@ export function requireAuth(req: AuthRequest, res: Response, next: NextFunction)
 
   const token = authHeader.slice(7);
   try {
-    const payload = jwt.verify(token, secret) as JwtPayload;
+    const payload = jwt.verify(token, config.jwtSecret) as JwtPayload;
     req.user = payload;
     next();
   } catch {
