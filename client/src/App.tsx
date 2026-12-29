@@ -1,16 +1,17 @@
+import { lazy, Suspense } from "react";
 import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
 import { AuthProvider, useAuth } from "./Context/AuthContext";
 import { AppProvider } from "./Context/AppContext";
 import { ThemeProvider } from "./Context/ThemeContext";
-import Invite from "./Pages/Invite";
-import Notifications from "./Pages/Notifications";
-import Index from "./Pages/Index";
-import MyTasksPage from "./Pages/MyTasksPage";
-import NotFound from "./Pages/NotFound";
-import Members from "./Pages/Members";
-import Project from "./Pages/Project";
-import Settings from "./Pages/Settings";
-import Login from "./Pages/Login";
+const Invite = lazy(() => import("./Pages/Invite"));
+const Notifications = lazy(() => import("./Pages/Notifications"));
+const Index = lazy(() => import("./Pages/Index"));
+const MyTasksPage = lazy(() => import("./Pages/MyTasksPage"));
+const NotFound = lazy(() => import("./Pages/NotFound"));
+const Members = lazy(() => import("./Pages/Members"));
+const Project = lazy(() => import("./Pages/Project"));
+const Settings = lazy(() => import("./Pages/Settings"));
+const Login = lazy(() => import("./Pages/Login"));
 
 const ProtectedRoute = ({ children }: { children: React.ReactNode }) => {
   const { isAuthenticated, isLoading } = useAuth();
@@ -49,7 +50,9 @@ const App = () => {
         <AuthProvider>
           <AppProvider>
             <div className="min-h-screen text-gray-900 dark:text-gray-100 bg-white dark:bg-gray-900 transition-colors duration-300">
-              <AppRoutes />
+              <Suspense fallback={<p role="status" className="p-8 text-sm">Loading Taskify...</p>}>
+                <AppRoutes />
+              </Suspense>
             </div>
           </AppProvider>
         </AuthProvider>

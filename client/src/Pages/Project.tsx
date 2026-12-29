@@ -103,9 +103,9 @@ const Project = () => {
       <AppSidebar />
       <main className="flex-1 overflow-auto p-6">
         <div className="mx-auto w-full max-w-7xl">
-          <header className="mb-6 flex items-center justify-between">
+          <header className="mb-6 flex flex-wrap gap-3 items-center justify-between">
             <div>
-              <h1 className="text-2xl font-semibold text-gray-900 dark:text-white">{project.name}</h1>
+              <h1 className="text-3xl tracking-tight font-bold text-gray-900 dark:text-white">{project.name}</h1>
               <p className="text-sm text-gray-600 dark:text-gray-400">Kanban Board</p>
             </div>
             <div className="flex items-center gap-2">
@@ -119,7 +119,7 @@ const Project = () => {
               </button>
               <button
                 onClick={() => setCreateOpen(true)}
-                className="rounded-lg bg-blue-600 px-4 py-2 text-sm font-semibold text-white hover:bg-blue-700 transition-colors"
+                className="rounded-lg bg-indigo-600 px-4 py-2 text-sm font-semibold text-white hover:bg-indigo-700 transition-colors"
               >
                 + New Task
               </button>

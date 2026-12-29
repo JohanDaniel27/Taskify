@@ -86,9 +86,9 @@ const Members = () => {
         <div className="mx-auto w-full max-w-3xl">
 
           {/* Header */}
-          <header className="mb-6 flex items-start justify-between">
+          <header className="mb-6 flex flex-wrap gap-3 items-start justify-between">
             <div>
-              <h1 className="text-2xl font-semibold text-gray-900 dark:text-white">
+              <h1 className="text-3xl tracking-tight font-bold text-gray-900 dark:text-white">
                 Project Members
               </h1>
               <p className="text-sm text-gray-500 dark:text-gray-400 mt-0.5">

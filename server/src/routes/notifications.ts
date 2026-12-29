@@ -24,7 +24,7 @@ router.get("/", async (req: AuthRequest, res, next) => {
         .select("+readBy").sort({_id:-1}).limit(31).lean(),
       Activity.countDocuments({...scope, readBy: {$ne:userId}}),
     ]);
-    const items = rows.slice(0,30).map(({recipients,readBy,...row}) => ({
+    const items = rows.slice(0,30).map(({readBy,...row}) => ({
       ...row, read: readBy?.some(id => String(id) === userId) ?? false,
     }));
     res.json({items, unread, more: rows.length > 30});

@@ -129,3 +129,5 @@ With Chrome installed and dependencies installed in both directories, run
 apps, starts a temporary MongoDB instance and a loopback server, and runs Chrome
 headlessly. It checks every directed transition on the three boards, persisted
 status after reload, cancellation, rollback, retry and an emulated touch drag.
+
+See [Deployment and invitations](DEPLOYMENT.md) for hosting, email configuration and verification.

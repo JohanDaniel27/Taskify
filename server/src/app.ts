@@ -1,5 +1,6 @@
 import invitations from "./routes/invitations";
 import notifications from "./routes/notifications";
+import mongoose from "mongoose";
 import express from "express";
 import cors from "cors";
 import { config } from "./config";
@@ -18,7 +19,10 @@ app.use(cors({
 }));
 app.use(express.json());
 
-app.get("/api/health", (req, res) => res.json({ status: "ok", message: "Server is running" }));
+app.get("/api/health", (_req, res) => {
+  const ready = mongoose.connection.readyState === 1;
+  res.status(ready ? 200 : 503).json({ status: ready ? "ok" : "unavailable" });
+});
 
 app.use("/api/auth", authRoutes);
 app.use("/api/members", memberRoutes);

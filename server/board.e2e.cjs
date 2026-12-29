@@ -79,9 +79,11 @@ async function run() {
     assert.equal(await page.locator('input[type=date]').inputValue(),date);
     assert.ok(await page.getByLabel('Check design',{exact:true}).isChecked());
     console.log('Calendar date and subtask completion survived reload');
-    const admin = await browser.newPage();
+    const admin = await browser.newPage({viewport:{width:390,height:844}});
     await admin.addInitScript(t=>localStorage.setItem('token',t),token);
     await admin.goto(url+'/members');
+    await admin.getByLabel('Invitation email').waitFor();
+    assert.ok(await admin.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
     await admin.getByLabel('Invitation email').fill('newcomer@example.org');
     await admin.getByRole('button',{name:'Send invitation'}).click();
     const invite = await admin.getByLabel('Invitation link').inputValue();
@@ -110,12 +112,14 @@ async function run() {
     await page.getByLabel('Comment',{exact:true}).fill('Please review');
     await page.getByRole('button',{name:'Post',exact:true}).click();
     await second.getByRole('status').filter({hasText:'Please review'}).waitFor();
+    await second.setViewportSize({width:390,height:844});
     await second.goto(url+'/notifications');
     await second.getByRole('button',{name:'Mark read',exact:true}).click();
     await second.getByText('0 unread').waitFor();
     await second.reload();
     await second.getByText('0 unread').waitFor();
     await second.getByText('Board test \u00b7 Please review').waitFor();
+    assert.ok(await second.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
     await second.close();
     await page.reload();
     await card('In Progress').click();

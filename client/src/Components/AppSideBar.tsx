@@ -58,7 +58,7 @@ const AppSidebar = () => {
       <button className="md:hidden self-end p-2 text-gray-500" aria-label="Close menu" onClick={() => setOpen(false)}><X size={18}/></button>
       {/* Workspace Header */}
       <div className="flex h-14 items-center gap-3 px-4 border-b border-gray-100 dark:border-gray-800 transition-colors">
-        <div className="flex h-8 w-8 items-center justify-center rounded-md bg-blue-600 text-white text-sm font-semibold">
+        <div className="flex h-8 w-8 items-center justify-center rounded-md bg-indigo-600 text-white text-sm font-semibold">
           <CheckSquare size={19}/>
         </div>
         <span className="text-lg tracking-tight font-bold text-gray-900 dark:text-gray-100">Taskify</span>
@@ -75,7 +75,7 @@ const AppSidebar = () => {
             <Link key={item.path} to={item.path}
               className={cls(
                 "flex items-center gap-3 rounded-md px-3 py-2 text-[13px] font-medium transition-colors",
-                active ? "bg-gray-100 dark:bg-gray-800 text-gray-900 dark:text-gray-100" : "text-gray-600 dark:text-gray-400 hover:bg-gray-50 dark:hover:bg-gray-800 hover:text-gray-900 dark:hover:text-gray-200"
+                active ? "bg-indigo-50 dark:bg-indigo-950 text-indigo-700 dark:text-indigo-200" : "text-gray-600 dark:text-gray-400 hover:bg-gray-50 dark:hover:bg-gray-800 hover:text-gray-900 dark:hover:text-gray-200"
               )}>
               <item.icon className="h-[18px] w-[18px] stroke-[2]" />
               {item.label}
@@ -90,7 +90,7 @@ const AppSidebar = () => {
       <div className="px-3 py-2">
         <button
           onClick={() => projects.length ? setCreateTaskOpen(true) : setCreateProjectOpen(true)}
-          className="w-full flex items-center justify-center gap-2 rounded-lg bg-blue-600 px-3 py-2 text-sm font-medium text-white hover:bg-blue-700 transition-colors"
+          className="w-full flex items-center justify-center gap-2 rounded-lg bg-indigo-600 px-3 py-2 text-sm font-medium text-white hover:bg-indigo-700 transition-colors"
         >
           <Plus className="h-4 w-4" />
           {projects.length ? "New task" : "New project"}
@@ -120,7 +120,7 @@ const AppSidebar = () => {
               autoFocus
             />
             <button onClick={handleAddProject}
-              className="rounded-lg bg-blue-600 px-2 py-1 text-xs text-white hover:bg-blue-700 transition-colors">
+              className="rounded-lg bg-indigo-600 px-2 py-1 text-xs text-white hover:bg-indigo-700 transition-colors">
               Add
             </button>
           </div>
@@ -133,7 +133,7 @@ const AppSidebar = () => {
               <Link key={project.id} to={`/projects/${project.id}`}
                 className={cls(
                   "flex items-center gap-3 rounded-md px-3 py-2 text-[13px] font-medium transition-colors",
-                  active ? "bg-gray-100 dark:bg-gray-800 text-gray-900 dark:text-gray-100" : "text-gray-600 dark:text-gray-400 hover:bg-gray-50 dark:hover:bg-gray-800 hover:text-gray-900 dark:hover:text-gray-200"
+                  active ? "bg-indigo-50 dark:bg-indigo-950 text-indigo-700 dark:text-indigo-200" : "text-gray-600 dark:text-gray-400 hover:bg-gray-50 dark:hover:bg-gray-800 hover:text-gray-900 dark:hover:text-gray-200"
                 )}>
                 <FolderKanban className="h-[18px] w-[18px] stroke-[2]" />
                 <span className="truncate">{project.name}</span>
@@ -146,7 +146,7 @@ const AppSidebar = () => {
       {/* User Footer */}
       <div className="border-t border-gray-100 dark:border-gray-800 p-3 transition-colors">
         <div className="flex items-center gap-3">
-          <div className="flex h-8 w-8 items-center justify-center rounded-full bg-blue-600 text-xs font-semibold text-white">
+          <div className="flex h-8 w-8 items-center justify-center rounded-full bg-indigo-600 text-xs font-semibold text-white">
             {user?.name?.split(" ").map((n) => n[0]).join("").toUpperCase() || "U"}
           </div>
           <div className="flex-1 min-w-0">
