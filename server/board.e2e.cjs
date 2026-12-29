@@ -78,6 +78,23 @@ async function run() {
     assert.equal(await page.locator('input[type=date]').inputValue(),date);
     assert.ok(await page.getByLabel('Check design',{exact:true}).isChecked());
     console.log('Calendar date and subtask completion survived reload');
+    const guest = {...credentials,email:'guest@example.org',name:'Guest'};
+    await api('auth/register',guest);
+    const guestLogin = await api('auth/login',guest);
+    await api('projects/'+project.id+'/members',{email:guest.email});
+    const second = await browser.newPage();
+    second.setDefaultTimeout(5000);
+    await second.addInitScript(t=>localStorage.setItem('token',t),guestLogin.token);
+    await second.goto(url);
+    await second.getByText('Move me',{exact:true}).waitFor();
+    await page.getByLabel('Comment',{exact:true}).fill('Please review');
+    await page.getByRole('button',{name:'Post',exact:true}).click();
+    await second.getByRole('status').filter({hasText:'Please review'}).waitFor();
+    await second.close();
+    await page.reload();
+    await card('In Progress').click();
+    await page.getByText('Please review',{exact:true}).waitFor();
+    console.log('Live notification and comment persistence passed');
     // Each stride visits all five columns and returns to In Progress.
     for (const [mode,route] of [['empty','/'],['occupied','/projects/'+project.id],['edge','/my-tasks']]) {
       if (mode==='occupied') {

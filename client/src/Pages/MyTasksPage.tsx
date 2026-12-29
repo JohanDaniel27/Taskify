@@ -41,6 +41,7 @@ const MyTasksPage = () => {
   };
 
   const taskToDialogData = (task: UITask) => ({
+    id: task.id,
     title: task.title,
     description: task.description,
     status: task.status,

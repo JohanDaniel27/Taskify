@@ -43,6 +43,15 @@ test("only project members can access tasks", async t => {
     await api[method](url).set("Authorization", other).expect(404);
   }
   await api.put(url).set("Authorization", owner).send({ status: "Done" }).expect(200);
+  const feed = url + '/activity';
+  await api.post(feed).set('Authorization',other).send({text:'private'}).expect(404);
+  await api.get(feed).set('Authorization',other).expect(404);
+  await api.post(feed).set('Authorization',owner).send({text:' '}).expect(400);
+  await api.post(feed).set('Authorization',owner).send({text:'Ready',actor:'fake'}).expect(201);
+  const history = await api.get(feed).set('Authorization',owner).expect(200);
+  assert.equal(history.body[0].actor,'owner');
+  assert.equal(history.body[0].text,'Ready');
+  assert.equal(history.body[1].text,'Moved to Done');
   const subtasks = [{title:'Review', done:true}];
   await api.put(url).set('Authorization',owner).send({subtasks}).expect(200);
   await api.put(url).set('Authorization',owner).send({subtasks:[{title:''}]}).expect(400);

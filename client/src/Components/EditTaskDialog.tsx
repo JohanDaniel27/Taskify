@@ -1,3 +1,4 @@
+import TaskActivity from "./TaskActivity";
 import React, { useState, useEffect } from "react";
 import type { TaskData } from "./CreateTaskDialog";
 
@@ -37,7 +38,7 @@ export const EditTaskDialog: React.FC<EditTaskDialogProps> = ({
       exitTimeout = window.setTimeout(() => setIsRendered(false), 300);
     }
     return () => { clearTimeout(enterTimeout); clearTimeout(exitTimeout); };
-  }, [isOpen]);
+  }, [isOpen, task?.id]);
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) => {
     if (!editTask) return;
@@ -142,6 +143,7 @@ export const EditTaskDialog: React.FC<EditTaskDialogProps> = ({
             </div>}
             {saveError && <p role="alert">Could not save changes. Please try again.</p>}
           </fieldset>
+          {editTask.id && <TaskActivity key={editTask.id} taskId={editTask.id}/> }
           <div className="mt-8 flex items-center justify-between border-t border-gray-100 dark:border-gray-700 pt-6">
             {!showDeleteConfirm ? (
               <button type="button" onClick={handleDelete}
