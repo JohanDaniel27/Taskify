@@ -95,5 +95,30 @@ test("only project members can access tasks", async t => {
   const expired = await invite(owner,'expired@example.com').expect(201);
   await mongoose.model('Invitation').updateOne({email:'expired@example.com'},{expiresAt:new Date(0)});
   await accept(other,expired.body.link).expect(410);
+  const previousFetch = global.fetch;
+  const originalSender = process.env.INVITE_FROM;
+  process.env.RESEND_API_KEY = 'local-fixture';
+  process.env.INVITE_FROM = 'Taskify <test@example.com>';
+  try {
+    let request;
+    global.fetch = async (url, options) => {
+      request = {url, payload:JSON.parse(options.body)};
+      return {ok:true};
+    };
+    const queued = await invite(owner,'queue@example.com').expect(201);
+    assert.equal(queued.body.delivery,'queued');
+    assert.equal(request.url,'https://api.resend.com/emails');
+    assert.deepEqual(request.payload.to,['queue@example.com']);
+    assert.ok(request.payload.text.includes(queued.body.link));
+    global.fetch = async () => ({ok:false});
+    const failed = await invite(owner,'failed@example.com').expect(201);
+    assert.equal(failed.body.delivery,'failed');
+    assert.ok(failed.body.link);
+  } finally {
+    global.fetch = previousFetch;
+    delete process.env.RESEND_API_KEY;
+    if (originalSender) process.env.INVITE_FROM = originalSender;
+    else delete process.env.INVITE_FROM;
+  }
   await api.delete(url).set("Authorization", owner).expect(204);
 });

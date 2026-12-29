@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import { UserPlus, Trash2, Crown, User, ChevronDown, X } from 'lucide-react';
+import Invitations from "../Components/Invitations";
 import AppSidebar from '../Components/AppSideBar';
 import { useAppState } from '../Context/AppContext';
 import { useAuth } from '../Context/AuthContext';
@@ -98,10 +99,10 @@ const Members = () => {
             {amAdmin && (
               <button
                 onClick={() => { setAddOpen(true); setAddError(''); }}
-                className="flex items-center gap-2 rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700 transition-colors"
+                className="flex items-center gap-2 rounded-lg bg-indigo-600 px-4 py-2 text-sm font-medium text-white hover:bg-indigo-700 transition-colors"
               >
                 <UserPlus className="h-4 w-4" />
-                Add Member
+                Add existing user
               </button>
             )}
           </header>
@@ -112,10 +113,10 @@ const Members = () => {
               {projects.map((p) => (
                 <button
                   key={p.id}
-                  onClick={() => setSelectedProjectId(p.id)}
+                  onClick={() => {setSelectedProjectId(p.id);setAddOpen(false);setAddEmail("");setAddRole("member")}}
                   className={`rounded-full px-4 py-1.5 text-sm font-medium transition-colors ${
                     p.id === selectedProjectId
-                      ? 'bg-blue-600 text-white'
+                      ? 'bg-indigo-600 text-white'
                       : 'bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 text-gray-700 dark:text-gray-300 hover:border-blue-400'
                   }`}
                 >
@@ -135,7 +136,7 @@ const Members = () => {
             <>
               {/* Add member panel */}
               <AnimatePresence>
-                {addOpen && (
+                {addOpen && amAdmin && (
                   <motion.div
                     initial={{ opacity: 0, y: -8 }}
                     animate={{ opacity: 1, y: 0 }}
@@ -174,7 +175,7 @@ const Members = () => {
                       <button
                         onClick={handleAdd}
                         disabled={addLoading || !addEmail.trim()}
-                        className="rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700 disabled:opacity-50 transition-colors"
+                        className="rounded-lg bg-indigo-600 px-4 py-2 text-sm font-medium text-white hover:bg-indigo-700 disabled:opacity-50 transition-colors"
                       >
                         {addLoading ? 'Adding…' : 'Add'}
                       </button>
@@ -186,6 +187,7 @@ const Members = () => {
                 )}
               </AnimatePresence>
 
+              {amAdmin && <Invitations key={selectedProject.id} projectId={selectedProject.id} name={selectedProject.name}/>}
               {/* Members list */}
               <div className="overflow-hidden rounded-xl border border-gray-200 dark:border-gray-800 bg-white dark:bg-gray-800">
                 <div className="flex items-center justify-between border-b border-gray-100 dark:border-gray-700 px-5 py-3">
@@ -220,7 +222,7 @@ const Members = () => {
                           className="flex items-center gap-4 border-b border-gray-100 dark:border-gray-700 px-5 py-4 last:border-0"
                         >
                           {/* Avatar */}
-                          <div className="flex h-10 w-10 items-center justify-center rounded-full bg-blue-600 text-sm font-semibold text-white shrink-0">
+                          <div className="flex h-10 w-10 items-center justify-center rounded-full bg-indigo-600 text-sm font-semibold text-white shrink-0">
                             {getInitials(member.name)}
                           </div>
 

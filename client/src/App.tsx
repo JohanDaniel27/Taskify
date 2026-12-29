@@ -2,6 +2,7 @@ import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
 import { AuthProvider, useAuth } from "./Context/AuthContext";
 import { AppProvider } from "./Context/AppContext";
 import { ThemeProvider } from "./Context/ThemeContext";
+import Invite from "./Pages/Invite";
 import Notifications from "./Pages/Notifications";
 import Index from "./Pages/Index";
 import MyTasksPage from "./Pages/MyTasksPage";
@@ -28,6 +29,7 @@ const AppRoutes = () => {
   const { isAuthenticated } = useAuth();
   return (
     <Routes>
+      <Route path="/invite" element={<Invite/>}/>
       <Route path="/login" element={isAuthenticated ? <Navigate to="/" replace /> : <Login />} />
       <Route path="/" element={<ProtectedRoute><Index /></ProtectedRoute>} />
       <Route path="/my-tasks" element={<ProtectedRoute><MyTasksPage /></ProtectedRoute>} />

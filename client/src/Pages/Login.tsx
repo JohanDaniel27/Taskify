@@ -6,7 +6,7 @@ import ThemeToggle from "../Components/ThemeToggle";
 
 type Mode = "login" | "register";
 
-const Login: React.FC = () => {
+const Login = ({invitation=false}:{invitation?:boolean}) => {
   const { login, register } = useAuth();
   const navigate = useNavigate();
   const [mode, setMode] = useState<Mode>("login");
@@ -28,7 +28,7 @@ const Login: React.FC = () => {
       } else {
         await register(form.name, form.email, form.password, form.role);
       }
-      navigate("/");
+      if (!invitation) navigate("/");
     } catch (err: any) {
       setError(err.message || "Something went wrong");
     } finally {
@@ -44,9 +44,10 @@ const Login: React.FC = () => {
       <div className="w-full max-w-md">
         {/* Logo / Brand */}
         <div className="text-center mb-8">
-          <div className="inline-flex h-12 w-12 items-center justify-center rounded-xl bg-blue-600 text-white text-xl font-bold mb-3">
+          <div className="inline-flex h-12 w-12 items-center justify-center rounded-xl bg-indigo-600 text-white text-xl font-bold mb-3">
             T
           </div>
+          {invitation && <p className="mb-3 text-indigo-600 dark:text-indigo-300">Sign in or register with the invited email address to join.</p>}
           <h1 className="text-2xl font-bold text-gray-900 dark:text-white">Taskify</h1>
           <p className="text-sm text-gray-500 dark:text-gray-400 mt-1">
             {mode === "login" ? "Sign in to your workspace" : "Create a new account"}
@@ -137,7 +138,7 @@ const Login: React.FC = () => {
             <button
               type="submit"
               disabled={loading}
-              className="w-full rounded-lg bg-blue-600 py-2.5 text-sm font-semibold text-white shadow-sm hover:bg-blue-700 active:scale-[0.99] transition-all disabled:opacity-60 disabled:cursor-not-allowed mt-2"
+              className="w-full rounded-lg bg-indigo-600 py-2.5 text-sm font-semibold text-white shadow-sm hover:bg-indigo-700 active:scale-[0.99] transition-all disabled:opacity-60 disabled:cursor-not-allowed mt-2"
             >
               {loading ? "Please wait..." : mode === "login" ? "Sign In" : "Create Account"}
             </button>
