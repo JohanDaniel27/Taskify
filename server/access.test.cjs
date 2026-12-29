@@ -21,6 +21,16 @@ test("only project members can access tasks", async t => {
   const owner = await account("owner");
   const other = await account("other");
   const user = await mongoose.model("User").findOne({ name: "owner" });
+  const workspace = '/api/workspaces/' + user.workspaceId;
+  for (const method of ['get', 'put', 'delete']) {
+    await api[method](workspace).set('Authorization', other).expect(404);
+  }
+  const peers = await api.get('/api/members').set('Authorization', other).expect(200);
+  assert.deepEqual(peers.body.map(m => m.name), ['other']);
+  await api.put('/api/members/' + user.id).set('Authorization', other).send({name:'changed'}).expect(403);
+  await api.delete('/api/members/' + user.id).set('Authorization', other).expect(403);
+  await api.post('/api/projects').set('Authorization', other)
+    .send({ name: 'Foreign', workspaceId: user.workspaceId }).expect(403);
   const project = await api.post("/api/projects").set("Authorization", owner)
     .send({ name: "Private", workspaceId: user.workspaceId }).expect(201);
   const data = { title: "Private task", projectId: project.body.id };

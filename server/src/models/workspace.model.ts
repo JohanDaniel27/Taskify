@@ -1,9 +1,10 @@
 import mongoose, { Schema, Document, Model } from 'mongoose';
 import { Workspace } from '../types';
 
-export interface WorkspaceDocument extends Workspace, Document {}
+export interface WorkspaceDocument extends Workspace, Document { ownerId?: string }
 
 const WorkspaceSchema: Schema = new Schema<WorkspaceDocument>({
+  ownerId: { type: String, index: true },
   name: { type: String, required: true, trim: true },
   imageUrl: { type: String, default: '' },
 }, { timestamps: true });

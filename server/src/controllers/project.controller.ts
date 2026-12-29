@@ -1,3 +1,4 @@
+import { getAllWorkspaces } from '../services/workspace.service';
 import { Response, NextFunction } from 'express';
 import { AuthRequest } from '../middleware/auth';
 import * as projectService from '../services/project.service';
@@ -30,6 +31,8 @@ export async function createProject(req: AuthRequest, res: Response, next: NextF
     if (!name || !workspaceId) {
       return res.status(400).json({ message: 'name and workspaceId are required' });
     }
+    const owned = await getAllWorkspaces(req.user!.userId);
+    if (!owned.some(w => w.id === workspaceId)) return res.sendStatus(403);
     const project = await projectService.createProject(
       { name, workspaceId, imageUrl },
       req.user!.userId
@@ -43,7 +46,7 @@ export async function updateProject(req: AuthRequest, res: Response, next: NextF
     const isAdmin = await projectService.isProjectAdmin(req.params.id, req.user!.userId);
     if (!isAdmin) return res.status(403).json({ message: 'Only project admins can update' });
 
-    const updated = await projectService.updateProject(req.params.id, req.body);
+    const updated = await projectService.updateProject(req.params.id, { name: req.body.name, imageUrl: req.body.imageUrl });
     if (!updated) return res.status(404).json({ message: 'Project not found' });
     res.json(updated);
   } catch (error) { next(error); }

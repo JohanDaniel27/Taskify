@@ -1,9 +1,12 @@
+import { ProjectMemberModel } from '../models/project-member.model';
 import mongoose from 'mongoose';
 import { UserModel } from '../models/user.model';
 import { User } from '../types';
 
-export async function getAllUsers(): Promise<User[]> {
-  const docs = await UserModel.find({}, '-passwordHash').lean().exec();
+export async function getVisibleUsers(userId: string): Promise<User[]> {
+  const projects = await ProjectMemberModel.distinct('projectId', { userId });
+  const peers = await ProjectMemberModel.distinct('userId', { projectId: { $in: projects } });
+  const docs = await UserModel.find({ _id: { $in: [userId, ...peers] } }, 'name email avatarUrl role').lean().exec();
   return docs.map(doc => ({ ...doc, id: (doc as any)._id.toString() })) as unknown as User[];
 }
 

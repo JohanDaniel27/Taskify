@@ -15,14 +15,6 @@ setupSockets(io);
 app.set("io", io);
 
 connectDB().then(async () => {
-  // Ensure a default workspace always exists
-  const { WorkspaceModel } = await import("./models/workspace.model");
-  const existing = await WorkspaceModel.findOne();
-  if (!existing) {
-    await WorkspaceModel.create({ name: "My Workspace", imageUrl: "" });
-    console.log("Default workspace created");
-  }
-
   server.listen(config.port, () => {
     console.log(`Server running on http://localhost:${config.port}`);
   });
