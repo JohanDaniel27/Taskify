@@ -2,6 +2,7 @@ import { api } from "./client";
 
 export interface ApiTask {
   id: string;
+  subtasks?: { title: string; done: boolean }[];
   title: string;
   description: string;
   status: string;

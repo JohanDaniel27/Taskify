@@ -43,5 +43,10 @@ test("only project members can access tasks", async t => {
     await api[method](url).set("Authorization", other).expect(404);
   }
   await api.put(url).set("Authorization", owner).send({ status: "Done" }).expect(200);
+  const subtasks = [{title:'Review', done:true}];
+  await api.put(url).set('Authorization',owner).send({subtasks}).expect(200);
+  await api.put(url).set('Authorization',owner).send({subtasks:[{title:''}]}).expect(400);
+  const saved = await api.get(url).set('Authorization',owner).expect(200);
+  assert.deepEqual(saved.body.subtasks,subtasks);
   await api.delete(url).set("Authorization", owner).expect(204);
 });

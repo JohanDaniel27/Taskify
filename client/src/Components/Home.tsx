@@ -1,6 +1,7 @@
 import { useState } from "react";
 import KanbanBoard from "./KanbanBoard";
-import { Search, Columns3, List, Plus, CheckCircle, Clock, ListTodo, AlertTriangle } from "lucide-react";
+import TaskCalendar from "./TaskCalendar";
+import { CalendarDays, Search, Columns3, List, Plus, CheckCircle, Clock, ListTodo, AlertTriangle } from "lucide-react";
 import { useAppState, type UITask } from "../Context/AppContext";
 import { CreateTaskDialog } from "./CreateTaskDialog";
 import { EditTaskDialog } from "./EditTaskDialog";
@@ -39,7 +40,7 @@ const Home = () => {
   const [query, setQuery] = useState("");
   const [priority, setPriority] = useState("");
   const [projectId, setProjectId] = useState("");
-  const [list, setList] = useState(false);
+  const [view, setView] = useState<"board" | "list" | "calendar">("board");
   const visible = tasks.filter(t =>
     (!priority || t.priority === priority) && (!projectId || t.projectId === projectId) &&
     [t.title, t.description, t.assignee?.name].join(" ").toLowerCase().includes(query.trim().toLowerCase())
@@ -73,6 +74,7 @@ const Home = () => {
     const project = projects.find((p) => p.name === data.project);
     const member = members.find((m) => m.name === data.assignee);
     await updateTask(editTask.id, {
+      subtasks: data.subtasks,
       title: data.title,
       description: data.description,
       status: data.status,
@@ -97,7 +99,8 @@ const Home = () => {
     priority: task.priority,
     project: projects.find((p) => p.id === task.projectId)?.name || "",
     assignee: task.assignee?.name || "Unassigned",
-    dueDate: task.dueDate || "",
+    subtasks: task.subtasks ?? [],
+    dueDate: task.dueDate?.slice(0, 10) || "",
   });
 
   return (
@@ -122,8 +125,9 @@ const Home = () => {
             {["High","Medium","Low"].map(p => <option key={p}>{p}</option>)}
           </select>
           <div className="flex gap-1 rounded-xl bg-slate-200/70 dark:bg-gray-800 p-1">
-            <button className="view" aria-pressed={!list} onClick={() => setList(false)}><Columns3 size={15}/>Board</button>
-            <button className="view" aria-pressed={list} onClick={() => setList(true)}><List size={15}/>List</button>
+            <button className="view" aria-pressed={view==="board"} onClick={() => setView("board")}><Columns3 size={15}/>Board</button>
+            <button className="view" aria-pressed={view==="list"} onClick={() => setView("list")}><List size={15}/>List</button>
+            <button className="view" aria-pressed={view==="calendar"} onClick={() => setView("calendar")}><CalendarDays size={15}/>Calendar</button>
           </div>
         </div>
         <div className="flex items-center gap-3 mt-5 text-xs">
@@ -135,7 +139,7 @@ const Home = () => {
           <Columns3 className="mx-auto mb-3 text-indigo-500"/>
           <h2 className="font-semibold text-lg">{tasks.length ? "No matching tasks" : projects.length ? "Create your first task" : "Start your first project"}</h2>
           <p className="mt-1">{tasks.length ? "Try a different search or clear the filters." : projects.length ? "Select New task to add work to your board." : "Open the navigation and select New project to get started."}</p>
-        </div> : list ? <div className="mt-5 divide-y divide-slate-200 dark:divide-slate-700 rounded-xl bg-white dark:bg-gray-800">
+        </div> : view==="calendar" ? <TaskCalendar tasks={visible} onOpen={setEditTask}/> : view==="list" ? <div className="mt-5 divide-y divide-slate-200 dark:divide-slate-700 rounded-xl bg-white dark:bg-gray-800">
           {visible.map(t => <button key={t.id} onClick={() => setEditTask(t)} className="grid w-full text-left items-center gap-2 grid-cols-2 lg:grid-cols-[2fr_1fr_1fr_1fr_1fr] p-4 hover:bg-indigo-50 dark:hover:bg-gray-700">
             <strong className="break-words">{t.title}</strong>
             <span>{t.assignee?.name || "Unassigned"}</span><span>{t.status}</span><span>{t.priority}</span>

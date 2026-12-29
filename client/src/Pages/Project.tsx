@@ -70,6 +70,7 @@ const Project = () => {
     if (!editTask) return;
     const member = members.find((m) => m.name === data.assignee);
     await updateTask(editTask.id, {
+      subtasks: data.subtasks,
       title: data.title,
       description: data.description,
       status: data.status,
@@ -93,7 +94,8 @@ const Project = () => {
     priority: task.priority,
     project: project.name,
     assignee: task.assignee?.name || 'Unassigned',
-    dueDate: task.dueDate || '',
+    subtasks: task.subtasks ?? [],
+    dueDate: task.dueDate?.slice(0, 10) || '',
   });
 
   const memberNames = members.map((m) => m.name);

@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from "react";
 
 export interface TaskData {
+  subtasks?: { title: string; done: boolean }[];
   title: string;
   description: string;
   status: string;

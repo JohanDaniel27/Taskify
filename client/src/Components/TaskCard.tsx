@@ -29,10 +29,15 @@ const TaskCard = ({ task, onClick }: TaskCardProps) => {
         <span className={`inline-flex items-center rounded-full px-2 py-0.5 text-xs font-semibold ${priorityStyles[task.priority] || "bg-gray-100 dark:bg-gray-700 text-gray-700 dark:text-gray-300"}`}>
           {task.priority}
         </span>
+        {!!task.subtasks?.length && (
+          <span className="text-xs text-gray-500 dark:text-gray-300">
+            {task.subtasks.filter(item => item.done).length}/{task.subtasks.length} subtasks
+          </span>
+        )}
         {task.dueDate && (
           <span className="inline-flex items-center gap-1 text-xs text-gray-500 dark:text-gray-400">
             <Calendar className="h-3.5 w-3.5" />
-            {new Date(task.dueDate).toLocaleDateString("en-US", { month: "short", day: "numeric" })}
+            {new Date(task.dueDate.slice(0,10) + "T00:00:00").toLocaleDateString("en-US", { month: "short", day: "numeric" })}
           </span>
         )}
       </div>

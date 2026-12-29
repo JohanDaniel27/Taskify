@@ -4,6 +4,7 @@ export type TaskPriority = "Low" | "Medium" | "High";
 
 export interface Task {
   id: string;
+  subtasks?: { title: string; done: boolean }[];
   title: string;
   description: string;
   status: TaskStatus;

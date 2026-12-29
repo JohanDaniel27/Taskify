@@ -62,6 +62,22 @@ async function run() {
       if(mode==='cancel') await page.keyboard.press('Escape');
       await mouse.up();
     }
+    await page.goto(url);
+    await card('In Progress').click();
+    const due = new Date();
+    const date = [due.getFullYear(),String(due.getMonth()+1).padStart(2,'0'),'12'].join('-');
+    await page.locator('input[type=date]').fill(date);
+    await page.getByLabel('New subtask').fill('Check design');
+    await page.getByLabel('New subtask').press('Enter');
+    await page.getByLabel('Check design',{exact:true}).check();
+    await page.getByRole('button',{name:'Save Changes'}).click();
+    await page.getByText('1/1 subtasks').waitFor();
+    await page.reload();
+    await page.getByRole('button',{name:'Calendar',exact:true}).click();
+    await page.locator('time[datetime="'+date+'"]').locator('..').getByText('Move me').click();
+    assert.equal(await page.locator('input[type=date]').inputValue(),date);
+    assert.ok(await page.getByLabel('Check design',{exact:true}).isChecked());
+    console.log('Calendar date and subtask completion survived reload');
     // Each stride visits all five columns and returns to In Progress.
     for (const [mode,route] of [['empty','/'],['occupied','/projects/'+project.id],['edge','/my-tasks']]) {
       if (mode==='occupied') {

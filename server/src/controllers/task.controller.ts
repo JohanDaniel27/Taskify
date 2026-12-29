@@ -62,7 +62,13 @@ export async function createTask(req: AuthRequest, res: Response, next: NextFunc
 
 export async function updateTask(req: Request, res: Response, next: NextFunction) {
   try {
-    const fields = ['title', 'description', 'status', 'priority', 'assigneeId', 'dueDate', 'position'];
+    const items = req.body?.subtasks;
+    if (items !== undefined && (!Array.isArray(items) || items.length > 100 ||
+        items.some(item => typeof item?.title !== 'string' || !item.title.trim() ||
+          item.title.length > 200 || typeof item.done !== 'boolean'))) {
+      return res.status(400).json({ message: 'Invalid checklist' });
+    }
+    const fields = ['subtasks', 'title', 'description', 'status', 'priority', 'assigneeId', 'dueDate', 'position'];
     const changes = Object.fromEntries(Object.entries(req.body ?? {}).filter(([key]) => fields.includes(key)));
     const task = await taskService.updateTask(req.params.id, changes);
     if (!task) return res.status(404).json({ message: 'Task not found' });

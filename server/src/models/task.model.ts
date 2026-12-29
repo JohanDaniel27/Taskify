@@ -2,6 +2,7 @@ import mongoose, { Schema, Document, Model } from 'mongoose';
 
 export interface TaskDocument extends Document {
   _id: mongoose.Types.ObjectId;
+  subtasks?: { title: string; done: boolean }[];
   title: string;
   description: string;
   status: string;
@@ -20,6 +21,10 @@ const TASK_PRIORITIES = ['Low', 'Medium', 'High'];
 
 const TaskSchema: Schema = new Schema<TaskDocument>({
   title: { type: String, required: [true, 'Title is required'], trim: true },
+  subtasks: {
+    type: [new Schema({ title: {type:String, required:true, trim:true, maxlength:200}, done: Boolean }, {_id:false})],
+    default: [],
+  },
   description: { type: String, trim: true, default: '' },
   status: { type: String, enum: TASK_STATUSES, default: 'Todo' },
   priority: { type: String, enum: TASK_PRIORITIES, default: 'Medium' },

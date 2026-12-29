@@ -8,6 +8,7 @@ import { getSocket, disconnectSocket } from '../hooks/useSocket';
 
 export interface UITask {
   id: string;
+  subtasks?: { title: string; done: boolean }[];
   title: string;
   description: string;
   status: string;
