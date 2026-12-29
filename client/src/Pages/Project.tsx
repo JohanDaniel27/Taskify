@@ -17,7 +17,7 @@ const Project = () => {
     updateTask, deleteTask, moveTask, addTask, isLoading,
   } = useAppState();
 
-  const [projectTasks, setProjectTasks] = useState<UITask[]>([]);
+  const projectTasks = allTasks.filter(task => task.projectId === id);
   const [editTask, setEditTask] = useState<UITask | null>(null);
   const [createOpen, setCreateOpen] = useState(false);
 
@@ -29,10 +29,7 @@ const Project = () => {
     if (id) fetchProjectMembers(id);
   }, [id, fetchProjectMembers]);
 
-  // Filter tasks by project
-  useEffect(() => {
-    setProjectTasks(allTasks.filter((t) => t.projectId === id));
-  }, [allTasks, id]);
+
 
   if (isLoading) {
     return (
