@@ -121,3 +121,11 @@ All demo accounts use the password `Demo@1234` (override with the `SEED_PASSWORD
 |---|---|---|---|
 | GET | `/api/workspaces` | Yes | List workspaces |
 | POST | `/api/workspaces` | Admin | Create workspace |
+
+## Board regression test
+
+With Chrome installed and dependencies installed in both directories, run
+`npm run test:board --prefix server` from the repository root. The suite builds both
+apps, starts a temporary MongoDB instance and a loopback server, and runs Chrome
+headlessly. It checks every directed transition on the three boards, persisted
+status after reload, cancellation, rollback, retry and an emulated touch drag.
