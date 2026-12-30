@@ -7,7 +7,7 @@
     "dev": "ts-node-dev --respawn --transpile-only src/index.ts",
     "build": "tsc",
     "start": "node dist/index.js",
-    "test": "npm run build && node --test access.test.cjs",
+    "test": "npm run build && node --test access.test.cjs connection.test.cjs",
     "db": "node local-db.cjs",
     "seed": "npm run build && node dist/scripts/seed.js",
     "test:board": "npm run build && npm run build --prefix ../client && node board.e2e.cjs"

@@ -1,3 +1,4 @@
+import { connectionHint } from "./connectionHint";
 import mongoose from "mongoose";
 import { config } from "./index";
 
@@ -16,10 +17,7 @@ export async function connectDB() {
     });
     console.log(`MongoDB connected: ${conn.connection.host}/${conn.connection.name}`);
   } catch (err) {
-    console.error(
-      "MongoDB connection failed. Check DATABASE_URL and that your Atlas " +
-        "Network Access list allows this server's IP."
-    );
+    console.error("MongoDB connection failed:", connectionHint(err));
     throw err;
   }
 }
