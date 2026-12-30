@@ -57,8 +57,9 @@ export async function deleteProject(req: AuthRequest, res: Response, next: NextF
     const isAdmin = await projectService.isProjectAdmin(req.params.id, req.user!.userId);
     if (!isAdmin) return res.status(403).json({ message: 'Only project admins can delete' });
 
-    const deleted = await projectService.deleteProject(req.params.id);
-    if (!deleted) return res.status(404).json({ message: 'Project not found' });
+    const rooms = await projectService.deleteProject(req.params.id);
+    if (!rooms) return res.status(404).json({ message: 'Project not found' });
+    if (rooms.length) req.app.get('io')?.to(rooms).emit('project:deleted', {id:req.params.id});
     res.status(204).end();
   } catch (error) { next(error); }
 }

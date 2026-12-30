@@ -1,21 +1,12 @@
+import { Invite } from "../models/invitation.model";
 import { Router } from "express";
 import { createHash, randomBytes } from "node:crypto";
-import { isObjectIdOrHexString, model, Schema } from "mongoose";
+import { isObjectIdOrHexString } from "mongoose";
 import { config } from "../config";
 import { AuthRequest, requireAuth } from "../middleware/auth";
 import { UserModel } from "../models/user.model";
 import { getProjectById, isProjectAdmin, isProjectMember, addProjectMember } from "../services/project.service";
 
-const schema = new Schema({
-  digest: { type: String, unique: true, required:true, select:false },
-  projectId: { type:String, required:true },
-  issuer: { type:String, required:true },
-  email: { type:String, required:true },
-  role: { type:String, enum:["admin","member"] as const, required:true },
-  expiresAt: { type:Date, expires:0, required:true },
-}, { timestamps:true });
-schema.index({projectId:1,email:1},{unique:true});
-const Invite = model("Invitation",schema);
 const hash = (value:string) => createHash("sha256").update(value).digest("hex");
 const router = Router();
 router.use(requireAuth);

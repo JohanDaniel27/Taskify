@@ -2,10 +2,10 @@ const { test } = require("node:test");
 const assert = require("node:assert/strict");
 const mongoose = require("mongoose");
 const request = require("supertest");
-const { MongoMemoryServer } = require("mongodb-memory-server-core");
+const { MongoMemoryReplSet } = require("mongodb-memory-server-core");
 
 test("only project members can access tasks", async t => {
-  const db = await MongoMemoryServer.create();
+  const db = await MongoMemoryReplSet.create({replSet:{count:1}});
   t.after(async () => { await mongoose.disconnect(); await db.stop(); });
   process.env.DATABASE_URL = db.getUri();
   process.env.JWT_SECRET = require("node:crypto").randomBytes(32).toString("hex");
@@ -121,4 +121,22 @@ test("only project members can access tasks", async t => {
     else delete process.env.INVITE_FROM;
   }
   await api.delete(url).set("Authorization", owner).expect(204);
+  const target = '/api/projects/'+project.body.id;
+  const remaining = await api.post('/api/projects').set('Authorization',owner)
+    .send({name:'Keep me',workspaceId:user.workspaceId}).expect(201);
+  const keep = await api.post('/api/tasks').set('Authorization',owner)
+    .send({...data,projectId:remaining.body.id}).expect(201);
+  const doomed = await api.post('/api/tasks').set('Authorization',owner).send(data).expect(201);
+  await api.post('/api/tasks/'+doomed.body.id+'/activity').set('Authorization',guest)
+    .send({text:'Project note'}).expect(201);
+  await api.delete(target).expect(401);
+  for (const actor of [other,guest]) await api.delete(target).set('Authorization',actor).expect(403);
+  await api.get(target).set('Authorization',owner).expect(200);
+  await api.delete(target).set('Authorization',owner).expect(204);
+  for (const name of ['Task','TaskActivity','Invitation','ProjectMember']) {
+    assert.equal(await mongoose.model(name).countDocuments({projectId:project.body.id}),0,name);
+  }
+  assert.equal(await mongoose.model('Project').findById(project.body.id),null);
+  await api.get('/api/tasks/'+keep.body.id).set('Authorization',owner).expect(200);
+  await api.get('/api/auth/me').set('Authorization',guest).expect(200);
 });
