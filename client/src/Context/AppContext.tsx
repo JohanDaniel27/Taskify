@@ -37,6 +37,7 @@ interface AppState {
     projectId: string; assigneeId?: string | null; dueDate?: string | null;
   }) => Promise<void>;
   updateTask: (id: string, updates: Partial<UITask>) => Promise<void>;
+  deleteProject: (id: string) => Promise<void>;
   deleteTask: (id: string) => Promise<void>;
   moveTask: (taskId: string, newStatus: string) => Promise<void>;
   addProject: (project: { name: string; imageUrl?: string }) => Promise<void>;
@@ -98,6 +99,23 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
 
   useEffect(() => { fetchAll(); }, [fetchAll]);
 
+  const forgetProject = useCallback(({id}: {id:string}) => {
+    setProjects(prev => prev.filter(p => p.id !== id));
+    setTasks(prev => prev.filter(t => t.projectId !== id));
+    setSelectedProjectId(prev => prev === id ? null : prev);
+    setNotice(prev => prev?.projectId === id ? null : prev);
+    setProjectMembers(prev => {
+      const next = {...prev};
+      delete next[id];
+      return next;
+    });
+  }, []);
+
+  const deleteProject = useCallback(async (id:string) => {
+    await projectsApi.delete(id);
+    forgetProject({id});
+  }, [forgetProject]);
+
   // Socket.IO real-time task sync
   useEffect(() => {
     if (!isAuthenticated) return;
@@ -106,6 +124,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
 
     const socket = getSocket(token);
 
+    socket.on('project:deleted', forgetProject);
     socket.on('task:activity', (entry: Activity) => {
       if (entry.actorId !== user?.id) setNotice(entry);
     });
@@ -145,6 +164,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     });
 
     return () => {
+      socket.off('project:deleted', forgetProject);
       socket.off('task:activity');
       socket.off('task:created');
       socket.off('task:updated');
@@ -152,7 +172,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       disconnectSocket();
       setNotice(null);
     };
-  }, [isAuthenticated, user?.id]);
+  }, [isAuthenticated, user?.id, forgetProject]);
 
   const refetchTasks = useCallback(async (projectId?: string) => {
     try {
@@ -241,7 +261,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     <AppContext.Provider value={{
       projects, tasks, members, projectMembers,
       selectedProjectId, isLoading, error,
-      addTask, updateTask, deleteTask, moveTask, addProject,
+      addTask, updateTask, deleteTask, moveTask, addProject, deleteProject,
       setSelectedProjectId, refetchTasks,
       fetchProjectMembers, addProjectMember, removeProjectMember, isProjectAdmin,
     }}>

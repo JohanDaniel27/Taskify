@@ -4,7 +4,7 @@ import { useAuth } from "../Context/AuthContext";
 import { getSocket } from "../hooks/useSocket";
 
 export type Activity = {
-  _id: string; taskId: string; actorId: string; actor: string; kind: "change" | "comment";
+  _id: string; taskId: string; projectId?: string; actorId: string; actor: string; kind: "change" | "comment";
   text: string; createdAt: string; title?: string;
 };
 

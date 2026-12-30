@@ -97,6 +97,8 @@ async function run() {
     await newcomer.locator('button[type=submit]').click();
     await newcomer.getByRole('button',{name:'Accept invitation'}).click();
     await newcomer.getByText('Move me',{exact:true}).waitFor();
+    await newcomer.getByRole('button',{name:/2 members/}).waitFor();
+    assert.equal(await newcomer.getByRole('button',{name:'Delete project'}).count(),0);
     await newcomer.close();
     await admin.close();
     console.log('Invitation, signup and project access passed');
@@ -185,6 +187,25 @@ async function run() {
     await page.locator('[aria-busy=true]').waitFor({state:'detached'});
     assert.equal((await api('tasks/'+task.id)).status,'In Progress');
     console.log('Touch drag passed');
+    await page.goto(url+'/projects/'+project.id);
+    const remove = page.getByRole('button',{name:'Delete project',exact:true});
+    await remove.click();
+    const dialog = page.getByRole('dialog');
+    const confirm = dialog.getByRole('button',{name:'Delete permanently'});
+    assert.ok(await confirm.isDisabled());
+    await dialog.getByRole('textbox').fill('Wrong project');
+    assert.ok(await confirm.isDisabled());
+    await dialog.getByRole('button',{name:'Cancel'}).click();
+    await card('In Progress').waitFor();
+    await remove.click();
+    await dialog.getByRole('textbox').fill(project.name);
+    await confirm.click();
+    await page.waitForURL(url+'/');
+    await page.getByText('Start your first project').waitFor();
+    await page.reload();
+    await page.getByText('Start your first project').waitFor();
+    assert.equal((await api('projects')).length,0);
+    console.log('Admin deletion, cancellation, name confirmation and reload passed');
     console.log('Same column, Escape, outside, failed save and retry passed');
   } finally {
     await browser?.close();

@@ -1,5 +1,6 @@
 import { useParams, useNavigate } from 'react-router-dom';
 import { useState, useEffect } from 'react';
+import DeleteProject from '../Components/DeleteProject';
 import { Users } from 'lucide-react';
 import AppSidebar from '../Components/AppSideBar';
 import KanbanBoard from '../Components/KanbanBoard';
@@ -13,7 +14,7 @@ const Project = () => {
   const navigate = useNavigate();
   const {
     projects, tasks: allTasks,
-    projectMembers, fetchProjectMembers,
+    projectMembers, fetchProjectMembers, isProjectAdmin,
     updateTask, deleteTask, moveTask, addTask, isLoading,
   } = useAppState();
 
@@ -26,8 +27,8 @@ const Project = () => {
 
   // Fetch project members when project loads
   useEffect(() => {
-    if (id) fetchProjectMembers(id);
-  }, [id, fetchProjectMembers]);
+    if (project) void fetchProjectMembers(project.id).catch(() => undefined);
+  }, [project, fetchProjectMembers]);
 
 
 
@@ -108,7 +109,8 @@ const Project = () => {
               <h1 className="text-3xl tracking-tight font-bold text-gray-900 dark:text-white">{project.name}</h1>
               <p className="text-sm text-gray-600 dark:text-gray-400">Kanban Board</p>
             </div>
-            <div className="flex items-center gap-2">
+            <div className="flex flex-wrap items-center gap-2">
+              {isProjectAdmin(project.id) && <DeleteProject key={project.id} project={project} count={projectTasks.length}/>}
               {/* Members shortcut */}
               <button
                 onClick={() => navigate(`/members?project=${project.id}`)}

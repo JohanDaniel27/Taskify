@@ -1,133 +1,72 @@
-# Taskify — Full-Stack Task Management App
+﻿# Taskify
 
-A Kanban-style project management app built with React + TypeScript (frontend) and Node.js + Express + MongoDB (backend).
+[Open Taskify](https://taskify-theta-bay.vercel.app) · [API health](https://taskify-api-3ii2.onrender.com/api/health) · [Deployment guide](DEPLOYMENT.md)
 
----
+Taskify is a shared project board for organizing work, tracking deadlines and discussing tasks with teammates.
 
-## Project Structure
+## Get started
 
-```
-taskify/
-├── client/     # React + Vite frontend
-└── server/     # Node.js + Express + MongoDB backend
-```
+1. [Register or sign in](https://taskify-theta-bay.vercel.app/login). New accounts get a personal workspace.
+2. Select **New project** in the sidebar, or use the **+** next to Projects.
+3. Open a project and select **New Task**. Choose a priority, assignee and due date.
+4. Drag a card between **Backlog**, **Todo**, **In Progress**, **In Review** and **Done**. On touchscreens, press and hold before dragging. You can also open the card and edit its status.
+5. Open a task to add subtasks, post a comment or review its recent activity.
 
----
+### Views and collaboration
 
-## Local development
+- **Home** supports board, list and calendar views. Search by task or teammate, filter by project or priority, and track completion.
+- **My Tasks** shows work assigned to you across projects.
+- **Members** lets project admins invite teammates, choose roles and revoke pending invitations. Links expire after seven days and require the invited email address. If email delivery is unavailable, copy the link and share it privately.
+- **Notifications** shows teammates’ comments and task updates. Read status survives reloads.
+- **Settings** lets you switch themes or sign out.
 
-Use Node.js 22.12+ and npm. Run these commands from the repository root.
+### Delete a project
+
+Open the project from the sidebar. Select **Delete project** beside the member count, type the exact project name and select **Delete permanently**. Only project admins see this action. The project creator is an admin by default.
+
+**Deletion is permanent for every member.** It removes the project, its tasks and subtasks, comments, activity, associated notifications, memberships and pending invitations. Other projects and user accounts are preserved. To leave a project without deleting it, ask a project admin to remove your membership.
+
+## Run locally
+
+Use Node.js 22.12 or newer and npm. From the repository root, run the following once.
 
 ```sh
 npm ci --prefix server
 npm ci --prefix client
 node server/setup-local.cjs
-npm run db --prefix server
 ```
 
-The database command downloads MongoDB on first use and listens on 127.0.0.1:27027.
-Data persists in server/.local-db. Keep this terminal running. In two more terminals run
-`npm run dev --prefix server` and `npm run dev --prefix client`.
-Open http://localhost:5173. Vite proxies API and Socket.IO traffic to port 5000.
+The setup script creates a private `server/.env` with a random JWT signing secret. It refuses to overwrite an existing file. Keep this file out of Git.
 
-## Deployment configuration
+Run each command in its own terminal from the repository root.
 
-Set DATABASE_URL to a fresh MongoDB database you control. Generate a separate random
-JWT_SECRET for production and set NODE_ENV=production and CLIENT_ORIGINS to the exact
-frontend origin (comma-separated for multiple origins). Set VITE_API_URL at client
-build time to the public backend URL ending in /api. Never put secrets in VITE_ variables.
-The local database command is only for development.
+| Command | Service |
+| --- | --- |
+| `npm run db --prefix server` | Local MongoDB on 127.0.0.1:27027 |
+| `npm run dev --prefix server` | Express API on port 5000 |
+| `npm run dev --prefix client` | Vite at [localhost:5173](http://localhost:5173) |
 
-## First-Time Use
+The first database start downloads MongoDB. Data persists in `server/.local-db`. Vite proxies both `/api` and `/socket.io` to the local backend.
 
-1. Open **http://localhost:5173**
-2. You'll be redirected to the **Login** page
-3. Switch to **Register** tab and create an account
-4. Once logged in, create **Projects** from the sidebar
-5. Create **Tasks** using the "+ New Task" button or sidebar button
+### Optional demo
 
----
+For a separate local demo database, set `DATABASE_URL=mongodb://127.0.0.1:27027/taskify_demo` in `server/.env`, run `npm run seed --prefix server` and restart the API. Sign in with `admin@example.com` and `Demo@1234` unless you set `SEED_PASSWORD`. Restore `taskify_local` and restart the API to return to your personal data.
 
-## Demo Data
+## Tests
 
-Set DATABASE_URL in server/.env to `mongodb://127.0.0.1:27027/taskify_demo` and restart the API for demo mode. Restore taskify_local to return to personal data. Seed the demo database with a demo workspace (5 users, 3 projects, 20 tasks):
+| Command | Coverage |
+| --- | --- |
+| `npm test --prefix server` | API authorization, invitations, notification privacy, project cleanup and database diagnostics |
+| `npm run test:board --prefix server` | Production builds and headless Chrome checks using a disposable database |
+| `npm run build --prefix client` | TypeScript checks and Vite production build |
 
-```bash
-cd server
-npm run seed            # skips if demo data already exists
-npm run seed -- --reset # wipe and re-create demo data only
-```
+The browser suite requires Chrome. It exercises all 20 directed status changes on each of three boards, cancellation, failed saves, touch input, signup, comments, notifications, the calendar and project deletion. No live accounts or email delivery are required.
 
-| Name | Email | Role |
-|---|---|---|
-| Alex Morgan | admin@example.com | admin (all projects) |
-| Priya Sharma | priya@example.com | member |
-| Rahul Verma | rahul@example.com | member |
-| Sara Lee | sara@example.com | member |
-| David Kim | david@example.com | member |
+## Architecture and hosting
 
-All demo accounts use the password `Demo@1234` (override with the `SEED_PASSWORD` env var when seeding).
+| Directory | Stack | Deployment |
+| --- | --- | --- |
+| [client](client) | React, TypeScript, Vite, Tailwind CSS, dnd-kit | Vercel |
+| [server](server) | Express, TypeScript, Mongoose, Socket.IO | Render and MongoDB Atlas |
 
----
-
-## Features
-
-- **Authentication** — JWT-based login/register with protected routes
-- **Kanban Board** — Drag & drop tasks across status columns (Backlog → Done)
-- **Projects** — Create and manage projects; each project has its own board
-- **Members** — View all workspace members
-- **My Tasks** — See tasks assigned to you across all projects
-- **Real-time** — Socket.IO events emitted on task create/update/delete (ready for real-time clients)
-
----
-
-## API Endpoints
-
-### Auth
-| Method | Path | Auth | Description |
-|---|---|---|---|
-| POST | `/api/auth/register` | No | Register new user |
-| POST | `/api/auth/login` | No | Login |
-| GET | `/api/auth/me` | Yes | Get current user |
-
-### Tasks
-| Method | Path | Auth | Description |
-|---|---|---|---|
-| GET | `/api/tasks` | Yes | List all tasks (optional `?projectId=`) |
-| GET | `/api/tasks/:id` | Yes | Get task |
-| POST | `/api/tasks` | Yes | Create task |
-| PUT | `/api/tasks/:id` | Yes | Update task |
-| DELETE | `/api/tasks/:id` | Yes | Delete task |
-
-### Projects
-| Method | Path | Auth | Description |
-|---|---|---|---|
-| GET | `/api/projects` | Yes | List projects |
-| GET | `/api/projects/:id` | Yes | Get project |
-| POST | `/api/projects` | Admin | Create project |
-| PUT | `/api/projects/:id` | Admin | Update project |
-| DELETE | `/api/projects/:id` | Admin | Delete project |
-
-### Members
-| Method | Path | Auth | Description |
-|---|---|---|---|
-| GET | `/api/members` | Yes | List members |
-| GET | `/api/members/:id` | Yes | Get member |
-| PUT | `/api/members/:id` | Admin | Update member |
-| DELETE | `/api/members/:id` | Admin | Delete member |
-
-### Workspaces
-| Method | Path | Auth | Description |
-|---|---|---|---|
-| GET | `/api/workspaces` | Yes | List workspaces |
-| POST | `/api/workspaces` | Admin | Create workspace |
-
-## Board regression test
-
-With Chrome installed and dependencies installed in both directories, run
-`npm run test:board --prefix server` from the repository root. The suite builds both
-apps, starts a temporary MongoDB instance and a loopback server, and runs Chrome
-headlessly. It checks every directed transition on the three boards, persisted
-status after reload, cancellation, rollback, retry and an emulated touch drag.
-
-See [Deployment and invitations](DEPLOYMENT.md) for hosting, email configuration and verification.
+The client reads `VITE_API_URL` at build time. The server reads `DATABASE_URL`, `JWT_SECRET` and `CLIENT_ORIGINS` at startup. Optional Resend credentials belong only on the server. See the [deployment guide](DEPLOYMENT.md) and [server environment template](server/.env.example).
